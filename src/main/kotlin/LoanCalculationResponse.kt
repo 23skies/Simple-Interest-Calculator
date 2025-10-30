@@ -3,7 +3,7 @@ package com.mihailmunteanu
 import java.util.Date
 
 data class LoanCalculationResponse(
-    val dailyInterestCalculations: DailyLoanCalculationResponse
+    val dailyInterestCalculations: List<DailyLoanCalculationResponse>
 )
 
 data class DailyLoanCalculationResponse(
