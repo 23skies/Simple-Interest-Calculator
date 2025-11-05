@@ -1,23 +1,85 @@
 package com.mihailmunteanu
 
-import com.mihailmunteanu.core.InterestCalculator
+import com.mihailmunteanu.core.CalculateInterestHandler
+import com.mihailmunteanu.core.HistoryHandler
+import com.mihailmunteanu.core.LoanCalculationDomainRequest
 import com.mihailmunteanu.core.SimpleInterestCalculator
+import com.mihailmunteanu.drivenPorts.InMemoryInterestCalculationRepository
+import com.mihailmunteanu.drivingPorts.Command
+import com.mihailmunteanu.drivingPorts.CommandUserInput
+import com.mihailmunteanu.drivingPorts.ConsoleInputOutput
+import com.mihailmunteanu.drivingPorts.InputOutputEnvironment
+import com.mihailmunteanu.drivingPorts.InterestCalculationRequiredUserInput
+import com.mihailmunteanu.drivingPorts.readInput
+import java.util.UUID
 
 fun main() {
 
-    val interestCalculator: InterestCalculator = SimpleInterestCalculator()
-    val drivingPort: DrivingPort = ConsoleDrivingPort()
+    val inputOutputEnvironment = ConsoleInputOutput()
+    val simpleInterestCalculator = SimpleInterestCalculator()
+    val interestCalculationsRepository = InMemoryInterestCalculationRepository()
+    val calculateInterestHandler = CalculateInterestHandler(simpleInterestCalculator, interestCalculationsRepository)
+    val historyHandler = HistoryHandler(interestCalculationsRepository)
 
-    drivingPort.start()
-    var x = 2
-    while (x > 0) {
+    inputOutputEnvironment.outputString("Welcome to the interest calculator")
+    inputOutputEnvironment.outputString("You can perform the following operations: ${Command.entries.joinToString(", ")}")
+    var running = true
+    val commandInput = CommandUserInput("Command", "You've entered an invalid command, please enter a valid command")
+    while (running) {
+        val command = commandInput.readInput(inputOutputEnvironment)
+        when (command) {
+            Command.CALCULATION -> inputOutputEnvironment.followCalculateInterestFlow(calculateInterestHandler)
+            Command.EDIT -> inputOutputEnvironment.followEditCalculationFlow()
+            Command.QUIT -> {
+                inputOutputEnvironment.followQuitApplicationFlow()
+                running = false
+            }
 
-        val request = drivingPort.getRequest()
-        val response = interestCalculator.calculateInterest(request)
-        drivingPort.publishResponse(response)
-        x--
+            Command.HISTORY -> inputOutputEnvironment.followDisplayHistoryFlow(historyHandler)
+        }
+    }
+}
+
+fun InputOutputEnvironment.followCalculateInterestFlow(calculateInterestHandler: CalculateInterestHandler) {
+    outputString("Please input the fields required:")
+    val input = InterestCalculationRequiredUserInput()
+    val request = LoanCalculationDomainRequest(
+        requestId = UUID.randomUUID().toString(),
+        startDate = input.startDateInput.readInput(this),
+        endDate = input.endDateInput.readInput(this),
+        loanAmount = input.loanAmountInput.readInput(this),
+        loanCurrency = input.currencyInput.readInput(this),
+        baseInterestRate = input.baseInterestRateInput.readInput(this),
+        margin = input.marginInput.readInput(this),
+    )
+
+    val result = calculateInterestHandler.handleInterestCalculationRequest(request)
+
+    outputString("Result: ${result.dailyInterestCalculations.last()}")
+}
+
+fun InputOutputEnvironment.followEditCalculationFlow() {
+
+}
+
+fun InputOutputEnvironment.followDisplayHistoryFlow(historyHandler: HistoryHandler) {
+
+    val calculations = historyHandler.getAllInterestCalculations()
+    for (calculation in calculations) {
+
+        outputString("Calculation id: ${calculation.requestId}")
+
+        outputString(calculation.dailyInterestCalculations.last().toString())
+
+        outputString("--------------")
 
     }
-    drivingPort.stop()
+
+}
+
+fun InputOutputEnvironment.followQuitApplicationFlow() {
+
+    outputString("Quiting Application")
+    stop()
 
 }

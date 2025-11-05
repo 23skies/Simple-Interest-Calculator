@@ -1,15 +1,18 @@
-package com.mihailmunteanu
+package com.mihailmunteanu.core
 
-import java.util.Date
+import java.time.LocalDate
 
-data class LoanCalculationResponse(
+interface DomainResponse
+
+data class LoanCalculationDomainResponse(
+    val requestId: String,
     val dailyInterestCalculations: List<DailyLoanCalculationResponse>
-)
+) : DomainResponse
 
 data class DailyLoanCalculationResponse(
     val dailyInterestAmountWithoutMargin: Double,
     val dailyInterestAmountAccrued: Double,
-    val accrualDate: Date,
-    val numberOfDaysElapsed: Int,
+    val accrualDate: LocalDate,
+    val numberOfDaysElapsed: Long,
     val totalInterest: Double,
 )
