@@ -1,6 +1,7 @@
 package com.mihailmunteanu.core
 
 import com.mihailmunteanu.drivenPorts.InterestCalculationsRepository
+import com.mihailmunteanu.drivenPorts.SimpleInterestCalculator
 
 class EditInterestCalculationHandler(
     private val simpleInterestCalculator: SimpleInterestCalculator,

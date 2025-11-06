@@ -1,4 +1,7 @@
-package com.mihailmunteanu.core
+package com.mihailmunteanu.drivenPorts
+
+import com.mihailmunteanu.core.LoanCalculationDomainRequest
+import com.mihailmunteanu.core.LoanCalculationDomainResponse
 
 interface InterestCalculator {
 
