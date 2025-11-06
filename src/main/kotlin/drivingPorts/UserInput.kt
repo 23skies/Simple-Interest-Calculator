@@ -33,6 +33,17 @@ class DoubleUserInput(
     }
 }
 
+class StringUserInput(
+    override val inputName: String,
+    override val errorMessage: String
+) : UserInput<String> {
+
+    override fun validate(unparsedInput: String) = runCatching {
+        unparsedInput
+    }
+
+}
+
 class CurrencyUserInput(
     override val inputName: String,
     override val errorMessage: String,
@@ -60,6 +71,11 @@ data class InterestCalculationRequiredUserInput(
     val currencyInput: CurrencyUserInput = CurrencyUserInput("Currency", "You've entered an invalid currency, please try again."),
     val baseInterestRateInput: DoubleUserInput = DoubleUserInput("Base interest rate", "You've entered an invalid number, please try again."),
     val marginInput: DoubleUserInput = DoubleUserInput("Margin", "You've entered an invalid number, please try again."),
+)
+
+data class EditInterestCalculationUserInput(
+    val interestCalculationId: StringUserInput = StringUserInput("Id of the calculation to edit", "You've entered an invalid id, please try again."),
+    val interestCalculationUserInput: InterestCalculationRequiredUserInput = InterestCalculationRequiredUserInput(),
 )
 
 fun <T> UserInput<T>.readInput(inputOutputEnvironment: InputOutputEnvironment): T {

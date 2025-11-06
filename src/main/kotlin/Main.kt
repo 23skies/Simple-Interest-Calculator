@@ -1,6 +1,7 @@
 package com.mihailmunteanu
 
 import com.mihailmunteanu.core.CalculateInterestHandler
+import com.mihailmunteanu.core.EditInterestCalculationHandler
 import com.mihailmunteanu.core.HistoryHandler
 import com.mihailmunteanu.core.LoanCalculationDomainRequest
 import com.mihailmunteanu.core.SimpleInterestCalculator
@@ -8,6 +9,7 @@ import com.mihailmunteanu.drivenPorts.InMemoryInterestCalculationRepository
 import com.mihailmunteanu.drivingPorts.Command
 import com.mihailmunteanu.drivingPorts.CommandUserInput
 import com.mihailmunteanu.drivingPorts.ConsoleInputOutput
+import com.mihailmunteanu.drivingPorts.EditInterestCalculationUserInput
 import com.mihailmunteanu.drivingPorts.InputOutputEnvironment
 import com.mihailmunteanu.drivingPorts.InterestCalculationRequiredUserInput
 import com.mihailmunteanu.drivingPorts.readInput
@@ -19,6 +21,8 @@ fun main() {
     val simpleInterestCalculator = SimpleInterestCalculator()
     val interestCalculationsRepository = InMemoryInterestCalculationRepository()
     val calculateInterestHandler = CalculateInterestHandler(simpleInterestCalculator, interestCalculationsRepository)
+    val editInterestCalculationHandler =
+        EditInterestCalculationHandler(simpleInterestCalculator, interestCalculationsRepository)
     val historyHandler = HistoryHandler(interestCalculationsRepository)
 
     inputOutputEnvironment.outputString("Welcome to the interest calculator")
@@ -29,7 +33,7 @@ fun main() {
         val command = commandInput.readInput(inputOutputEnvironment)
         when (command) {
             Command.CALCULATION -> inputOutputEnvironment.followCalculateInterestFlow(calculateInterestHandler)
-            Command.EDIT -> inputOutputEnvironment.followEditCalculationFlow()
+            Command.EDIT -> inputOutputEnvironment.followEditCalculationFlow(editInterestCalculationHandler)
             Command.QUIT -> {
                 inputOutputEnvironment.followQuitApplicationFlow()
                 running = false
@@ -58,8 +62,22 @@ fun InputOutputEnvironment.followCalculateInterestFlow(calculateInterestHandler:
     outputString("Result: ${result.dailyInterestCalculations.last()}")
 }
 
-fun InputOutputEnvironment.followEditCalculationFlow() {
+fun InputOutputEnvironment.followEditCalculationFlow(editInterestCalculationHandler: EditInterestCalculationHandler) {
+    outputString("Please input the fields required:")
+    val input = EditInterestCalculationUserInput()
+    val request = LoanCalculationDomainRequest(
+        requestId = input.interestCalculationId.readInput(this),
+        startDate = input.interestCalculationUserInput.startDateInput.readInput(this),
+        endDate = input.interestCalculationUserInput.endDateInput.readInput(this),
+        loanAmount = input.interestCalculationUserInput.loanAmountInput.readInput(this),
+        loanCurrency = input.interestCalculationUserInput.currencyInput.readInput(this),
+        baseInterestRate = input.interestCalculationUserInput.baseInterestRateInput.readInput(this),
+        margin = input.interestCalculationUserInput.marginInput.readInput(this),
+    )
 
+    val result = editInterestCalculationHandler.handleInterestCalculationEditRequest(request)
+
+    outputString("Result: ${result.dailyInterestCalculations.last()}")
 }
 
 fun InputOutputEnvironment.followDisplayHistoryFlow(historyHandler: HistoryHandler) {
